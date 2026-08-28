@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الأدوات الذكية - Smart Tool</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            color: #38bdf8;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        .card-section {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+        .result-box {
+            background: #0284c7;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🧮 حاسبة الخصم والنسب</h2>
+        
+        <!-- قسم حساب الخصم -->
+        <div class="card-section">
+            <label for="price">السعر الأصلي:</label>
+            <input type="number" id="price" placeholder="أدخل السعر هنا" oninput="calculateDiscount()">
+
+            <label for="discount">نسبة الخصم (%):</label>
+            <input type="number" id="discount" placeholder="مثال: 20" oninput="calculateDiscount()">
+
+            <div class="result-box" id="discountResult">السعر بعد الخصم: 0</div>
+        </div>
+
+        <h2>⚖️ محويل الوزن المثالي (BMI)</h2>
+        <!-- قسم حساب مؤشر كتلة الجسم -->
+        <div class="card-section">
+            <label for="weight">الوزن (كغ):</label>
+            <input type="number" id="weight" placeholder="وزنك بالكيلو" oninput="calculateBMI()">
+
+            <label for="height">الطول (سم):</label>
+            <input type="number" id="height" placeholder="طولك بالسنتيمتر" oninput="calculateBMI()">
+
+            <div class="result-box" id="bmiResult" style="background: #0d9488;">النتيجة: --</div>
+        </div>
+    </div>
+
+    <script>
+        function calculateDiscount() {
+            let price = parseFloat(document.getElementById('price').value) || 0;
+            let discount = parseFloat(document.getElementById('discount').value) || 0;
+            let saving = price * (discount / 100);
+            let finalPrice = price - saving;
+            document.getElementById('discountResult').innerText = `السعر بعد الخصم: ${finalPrice.toFixed(2)}`;
+        }
+
+        function calculateBMI() {
+            let weight = parseFloat(document.getElementById('weight').value) || 0;
+            let heightCm = parseFloat(document.getElementById('height').value) || 0;
+            
+            if (weight > 0 && heightCm > 0) {
+                let heightM = heightCm / 100;
+                let bmi = (weight / (heightM * heightM)).toFixed(1);
+                let status = "";
+                
+                if (bmi < 18.5) status = "نحيف";
+                else if (bmi >= 18.5 && bmi < 25) status = "وزن مثالي ✅";
+                else if (bmi >= 25 && bmi < 30) status = "وزن زائد";
+                else status = "سمنة";
+
+                document.getElementById('bmiResult').innerText = `النتيجة: ${bmi} (${status})`;
+            } else {
+                document.getElementById('bmiResult').innerText = `النتيجة: --`;
+            }
+        }
+    </script>
+</body>
+</html>
