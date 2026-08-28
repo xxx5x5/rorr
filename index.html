@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة المضاعفات - Telegram Mini App</title>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e1e1e;
+            padding: 10px 15px;
+            border-radius: 12px;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+        .balance-box {
+            background: #2a2a2a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #00ffcc;
+        }
+        .game-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 6px solid #2a2a2a;
+            border-top: 6px solid #00ffcc;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px 0;
+            position: relative;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        .multipliers-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            width: 100%;
+            padding-bottom: 10px;
+        }
+        .mult-badge {
+            background: #2a2a2a;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        .mult-badge.gold { background: #d4af37; color: #000; }
+        .mult-badge.green { background: #2ecc71; color: #000; }
+        
+        .bet-btn {
+            background-color: #2979ff;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 15px 0;
+        }
+        .bet-btn:active { background-color: #1565c0; }
+
+        .bets-list {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .bet-card {
+            background: #1e1e1e;
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <span>🎮 Epic Gift</span>
+        <div class="balance-box" id="balance">💎 10.00</div>
+    </div>
+
+    <div class="multipliers-bar">
+        <div class="mult-badge gold">52.5x</div>
+        <div class="mult-badge green">2.14x</div>
+        <div class="mult-badge green">1.32x</div>
+        <div class="mult-badge">3.66x</div>
+        <div class="mult-badge green">1.95x</div>
+    </div>
+
+    <div class="game-circle" id="counter">1.00x</div>
+
+    <button class="bet-btn" id="actionBtn" onclick="toggleGame()">Place bet</button>
+
+    <div class="bets-list">
+        <div class="bet-card">
+            <span>Kris</span>
+            <span>💎 0.10 × 1.00</span>
+        </div>
+        <div class="bet-card">
+            <span>لين</span>
+            <span>💎 0.10 × 1.00</span>
+        </div>
+        <div class="bet-card">
+            <span>user_560</span>
+            <span>💎 0.22 × 1.00</span>
+        </div>
+    </div>
+
+    <script>
+        let isPlaying = false;
+        let balance = 10.00;
+        let currentMult = 1.00;
+        let gameInterval;
+
+        function toggleGame() {
+            const btn = document.getElementById('actionBtn');
+            const counter = document.getElementById('counter');
+
+            if (!isPlaying) {
+                if (balance < 1.00) {
+                    alert('رصيدك غير كافٍ!');
+                    return;
+                }
+                balance -= 1.00;
+                updateUI();
+                
+                isPlaying = true;
+                btn.innerText = "Cash Out";
+                btn.style.backgroundColor = "#e74c3c";
+                currentMult = 1.00;
+
+                gameInterval = setInterval(() => {
+                    currentMult = +(currentMult + 0.05).toFixed(2);
+                    counter.innerText = currentMult + 'x';
+                    
+                    if (Math.random() < 0.03 && currentMult > 1.5) {
+                        endGame(false);
+                    }
+                }, 150);
+
+            } else {
+                endGame(true);
+            }
+        }
+
+        function endGame(won) {
+            clearInterval(gameInterval);
+            const btn = document.getElementById('actionBtn');
+            const counter = document.getElementById('counter');
+
+            if (won) {
+                let winAmount = +(1.00 * currentMult).toFixed(2);
+                balance += winAmount;
+                alert(`مبروك! ربحت ${winAmount} جوهرة.`);
+            } else {
+                alert('تحطمت اللعبة! خسرت رهانك.');
+                counter.innerText = "💥 Crash";
+            }
+
+            isPlaying = false;
+            btn.innerText = "Place bet";
+            btn.style.backgroundColor = "#2979ff";
+            updateUI();
+        }
+
+        function updateUI() {
+            document.getElementById('balance').innerText = `💎 ${balance.toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>
